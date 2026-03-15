@@ -1,0 +1,59 @@
+version: '3.9'
+
+services:
+  # Python Chronos-2 Prediction Service
+  python-prediction:
+    build:
+      context: ./python-prediction
+      dockerfile: Dockerfile
+    container_name: nse-prediction
+    ports:
+      - "5001:5001"
+    environment:
+      - PORT=5001
+      - ALPHA_VANTAGE_API_KEY=${ALPHA_VANTAGE_API_KEY:-demo}
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5001/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Node.js Backend API
+  node-backend:
+    build:
+      context: ./node-backend
+      dockerfile: Dockerfile
+    container_name: nse-backend
+    ports:
+      - "3000:3000"
+    environment:
+      - PORT=3000
+      - NODE_ENV=production
+      - PYTHON_SERVICE_URL=http://python-prediction:5001
+      - CORS_ORIGIN=http://localhost:4200
+    depends_on:
+      python-prediction:
+        condition: service_healthy
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Angular Frontend
+  angular-dashboard:
+    build:
+      context: ./angular-dashboard
+      dockerfile: Dockerfile
+    container_name: nse-dashboard
+    ports:
+      - "4200:80"
+    depends_on:
+      - node-backend
+    restart: unless-stopped
+
+networks:
+  default:
+    name: nse-trading-network

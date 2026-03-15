@@ -1,0 +1,14 @@
+node_modules/
+dist/
+__pycache__/
+python-prediction/venv/
+venv/
+env/
+.venv/
+ENV/
+*.pyc
+.env
+*.log
+logs/
+.DS_Store
+.angular/

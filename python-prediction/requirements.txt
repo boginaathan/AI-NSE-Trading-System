@@ -1,0 +1,18 @@
+flask==3.0.3
+flask-cors==4.0.1
+numpy==1.26.4
+pandas==2.2.2
+requests==2.32.3
+gunicorn==22.0.0
+
+# --- Chronos-2 (required for AI predictions) ---
+# Install with:
+#   pip install chronos-forecasting torch
+# For GPU acceleration also add:
+#   pip install accelerate
+#
+# Pinned versions known to work with amazon/chronos-2:
+chronos-forecasting>=1.4.0
+torch>=2.2.0
+transformers>=4.40.0
+accelerate>=0.30.0
